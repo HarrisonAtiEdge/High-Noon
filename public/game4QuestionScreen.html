@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game 4 Question Screen</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #000000;
+      box-sizing: border-box;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 10px;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    .question {
+      text-align: center;
+      font-size: 30px;
+      font-weight: bold;
+      line-height: 1.4;
+      margin-bottom: 30px;
+      padding: 0 10px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .option {
+      border: 2px solid #000;
+      border-radius: 10px;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.2s ease;
+      background: #fff;
+    }
+
+    .option:hover {
+      background: #f5f5f5;
+    }
+
+    .option.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    .option.disabled {
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .status {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      min-height: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .question {
+        font-size: 24px;
+      }
+
+      .option {
+        font-size: 20px;
+        min-height: 90px;
+      }
+
+      .timer {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div id="timer" class="timer">15</div>
+    <div id="question" class="question">Waiting for question...</div>
+    <div id="options" class="options"></div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const socket = io();
+
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const statusEl = document.getElementById("status");
+
+    const username =
+      localStorage.getItem("username") ||
+      localStorage.getItem("teamName") ||
+      "Table";
+
+    let currentQuestionIndex = null;
+    let hasAnswered = false;
+    let countdownInterval = null;
+    let currentQuestion = null;
+
+    socket.emit("registerTable", { username });
+
+    function clearTimer() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function startTimer(seconds) {
+      clearTimer();
+      let timeLeft = seconds;
+      timerEl.textContent = timeLeft;
+
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft >= 0 ? timeLeft : 0;
+
+        if (timeLeft <= 0) {
+          clearTimer();
+          disableOptions();
+          if (!hasAnswered) {
+            statusEl.textContent = "Time ended";
+          }
+        }
+      }, 1000);
+    }
+
+    function disableOptions() {
+      const optionDivs = document.querySelectorAll(".option");
+      optionDivs.forEach((div) => {
+        div.classList.add("disabled");
+      });
+    }
+
+    function renderQuestion(questionData, questionIndex, duration) {
+      currentQuestionIndex = questionIndex;
+      currentQuestion = questionData;
+      hasAnswered = false;
+      statusEl.textContent = "";
+      questionEl.textContent = questionData.question || "No question available";
+      optionsEl.innerHTML = "";
+
+      questionData.options.forEach((optionText, index) => {
+        const optionDiv = document.createElement("div");
+        optionDiv.className = "option";
+        optionDiv.textContent = optionText;
+
+        optionDiv.addEventListener("click", () => {
+          if (hasAnswered) return;
+
+          hasAnswered = true;
+          optionDiv.classList.add("selected");
+          disableOptions();
+          statusEl.textContent = "Answer submitted";
+
+          socket.emit("submitAnswer", {
+            username,
+            questionIndex: currentQuestionIndex,
+            optionIndex: index,
+            optionText: optionText
+          });
+        });
+
+        optionsEl.appendChild(optionDiv);
+      });
+
+      startTimer(duration || 15);
+    }
+
+    socket.on("questionStarted", ({ questionIndex, question, duration }) => {
+      renderQuestion(question, questionIndex, duration || 15);
+    });
+
+    socket.on("gameState", (state) => {
+      if (state && state.timerActive && state.question) {
+        renderQuestion(
+          state.question,
+          state.currentQuestionIndex,
+          state.duration || 15
+        );
+      }
+    });
+
+    socket.on("questionEnded", () => {
+      clearTimer();
+      disableOptions();
+      if (!hasAnswered) {
+        statusEl.textContent = "Time ended";
+      }
+    });
+
+    socket.on("changeScreen4", (screen) => {
+      window.location.href = screen;
+    });
+  </script>
+</body>
+</html>

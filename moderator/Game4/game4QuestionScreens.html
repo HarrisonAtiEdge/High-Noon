@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../modstyle.css" />
+  <link rel="stylesheet" href="../timer.css" />
+  <link rel="stylesheet" href="../menu.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poetsen+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+  <title>Round 1 Questions</title>
+  <script src="../worker.js"></script>
+  <style>
+    .avatar {
+      width: 100%;
+      /* margin-left: -2.5rem; */ 
+      height: auto;
+      box-sizing: border-box;
+      /* overflow: hidden; */
+      transform: translateY(0px);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .avatar img {
+      width: 100%;
+      /* Ensures the image takes up the full width of the avatar */
+      height: auto;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-20px);
+      }
+
+      100% {
+        transform: translateY(0px);
+      }
+    }
+  </style>
+</head>
+
+<body class="mainbackground" style="overflow: hidden">
+  <audio id="clickSound" src="../sound/click.mp3"></audio>
+  <div class="navbar">
+    <img class="img1" src="/moderator/images/Evion-Logo.png" alt="Evion Logo" />
+    <img src="/moderator/images/MartinDowLogo.png" alt="" />
+  </div>
+
+  <!-- FOR Sound👇 and Back -->
+  <aside id="backBtnAlignment">
+    <button onclick="back()" class="soundleft">back</button>
+  </aside>
+
+  <aside id="sound-controls">
+    <button id="volumeup" class="soundright" onclick="backSound()" style="display: block">
+      <i class="fas fa-volume-up"></i>
+    </button>
+    <button id="volumedown" class="soundright" onclick="backSound2()" style="display: block">
+      <i class="fas fa-volume-xmark"></i>
+    </button>
+  </aside>
+  <!-- FOR Sound☝and Back  -->
+
+  <div class="maincontainer" style="justify-content: center">
+    <div class="tablebuzzer">
+      <div id="left" class="userList" style="
+            width: 100%;
+            height: auto;
+            position: relative;
+            text-align: center;
+          ">
+        <img style="display: block" class="buzzerpic" src="../images/newBuzzerBoard.png" />
+        <!-- <h2>Top 10 Buzzer Winners</h2> -->
+        <div style="
+              position: absolute;
+              top: 48%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+            ">
+          <ul id="list" class="userListContent"></ul>
+        </div>
+
+        <div class="forBtn">
+          <button id="showListButton" class="btnBackground">
+            Start Question
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="questionConatiner">
+      <div style="
+            width: 100%;
+            height: auto;
+            position: relative;
+            text-align: center;
+          ">
+        <img style="display: block" class="questionbackimage" src="../images/Board.png" alt="" srcset="" />
+
+        <div id="right" style="
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+            ">
+          <div id="question">
+            <!-- <h3 style="margin-bottom: 0rem !important;">Question:</h3> -->
+            <h3 class="questionText" id="questionText"></h3>
+          </div>
+          <div id="options">
+            <button class="newOption">Options 1</button>
+            <button class="newOption">Options 2</button>
+            <button class="newOption">Options 3</button>
+            <button class="newOption">Options 4</button>
+          </div>
+
+          <button id="result-btn" class="btnBackground">See Result</button>
+        </div>
+      </div>
+      <div class="next-backbuttonalign">
+        <button class="btnBackground backalign" id="backToQuestion">
+          Back to Question
+        </button>
+        <button type="submit" class="btnBackground centeralign" onclick="openPopup()">
+          Main Menu
+        </button>
+
+        <!-- pop-up  -->
+        <div class="container">
+          <div class="popup" id="popup">
+            <button style="color: black" type="button" onclick="closePopup()">
+              X
+            </button>
+
+            <div style="margin-top: 20px">
+              <div style="text-align: center">
+                <!-- <img src="images/icons/reset-dark.gif" alt="reset-dark-icon" width="70px">
+                      <a href="">Reset</a> -->
+                <button class="menu-btn" onclick="resetScore();">
+                  Reset Score
+                </button>
+              </div>
+              <div style="text-align: center">
+                <!-- <img src="images/icons/reset-dark.gif" alt="reset-dark-icon" width="70px">
+                    <a href="">Reset</a> -->
+                <a href="/moderator/main.html">
+                  <button class="menu-btn">Main Menu</button>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- pop-up  -->
+        <button class="btnBackground nextalign" id="nextQuestion">
+          Next Question
+        </button>
+      </div>
+    </div>
+
+    <div class="timerdiv">
+      <div id="left" class="userList" style="
+            width: 100%;
+            height: auto;
+            position: relative;
+            text-align: center;
+          ">
+        <img style="display: block" class="timerpic" src="../images/timer_container.png" />
+        <!-- <h2>Top 10 Buzzer Winners</h2> -->
+        <div style="
+              position: absolute;
+              top: 39%;
+              left: 52%;
+              transform: translate(-50%, -50%);
+            ">
+          <!-- <div class="ClockHolder"> -->
+          <div class="TimeHolder">
+            <div class="Numbers">
+              <div class="NumberHolder S1">
+                <span class="d1"></span>
+                <span class="d2"></span>
+                <span class="d3"></span>
+                <span class="d4"></span>
+                <span class="d5"></span>
+                <span class="d6"></span>
+                <span class="d7"></span>
+              </div>
+              <div class="NumberHolder S2">
+                <span class="d1"></span>
+                <span class="d2"></span>
+                <span class="d3"></span>
+                <span class="d4"></span>
+                <span class="d5"></span>
+                <span class="d6"></span>
+                <span class="d7"></span>
+              </div>
+            </div>
+          </div>
+          <!-- </div> -->
+        </div>
+
+        <div class="controllers" style="margin-top: 0px; display: inline-flex">
+          <button class="pause-timer btnBackground1">Pause</button>
+          <button class="play-timer btnBackground1">
+            Play&nbsp;&nbsp;&nbsp;
+          </button>
+          <button class="reset-timer btnBackground1">Reset</button>
+        </div>
+
+        <div style="position: absolute; z-index: -10; width: 40%; top: 108%">
+          <div class="avatar">
+            <img style="width: 18vw; height: 36vh" src="../images/Round1.png" alt="" srcset="" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- For 👇 GIFs  For GIFs  For GIFs  For GIFs  For GIFs  For GIFs -->
+
+    <div id="popupContainer" style="display: none">
+      <!-- <div id="popupContainer" style="display: block;"> -->
+      <div id="gifPopup">
+        <img id="gifImage" src="../images/wrong-size-change.gif" alt="GIF Image" />
+      </div>
+    </div>
+
+    <div id="popupContainer2" style="display: none">
+      <!-- <div id="popupContainer2" style="display: block;"> -->
+      <div id="gifPopup2">
+        <img id="gifImage2" src="../images/correct-size-change.gif" alt="GIF Image" />
+      </div>
+    </div>
+    <!-- For ☝ GIFs  For GIFs  For GIFs  For GIFs  For GIFs  For GIFs -->
+  </div>
+
+  <!-- <footer>
+    <p style="font-size: 12px; color: white;">Ref: Ngo CC, et al. PLoS One 2016;11(3):e0150949.doi:10.1371/journal.pone0150949.</p>
+</footer> -->
+
+  <script src="../timer.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    var popupContainer = document.getElementById("popupContainer");
+    var popupContainer2 = document.getElementById("popupContainer2");
+
+    var list = document.getElementById("list");
+    var buttons = document.querySelectorAll("#tables-con button");
+    var limit = 4;
+    var count = 0;
+    var buzzerStarted = false;
+    const socket = io();
+    var changeStaredText = document.getElementById("showListButton");
+
+    const wrongAudio = new Audio("../sound/wrong-answer-Buzzer.mp3");
+    const successAudio = new Audio("../sound/Winning.mp3");
+
+    var timerDuration = 15;
+    var internalTimer = null;
+    var internalSeconds = timerDuration;
+    var timerRunning = false;
+    var questionEnded = false;
+    var pendingAutoStop = null;
+
+    var questions = [
+      {
+        question: "Q1. Trachea divides into two smaller tubes called?",
+        options: ["A . Bronchi", "B . Trachea", "C . Alveoli", "D . Eustachian tubes"],
+        answer: "A . Bronchi",
+        ref: ""
+      },
+      {
+        question: "Q2. The maximum volume of air contained in the lung by a full forced inhalation is called",
+        options: ["A . Vital capacity", "B . Tidal volume", "C . Total lung capacity", "D . Inspiratory capacity"],
+        answer: "A . Vital capacity",
+        ref: ""
+      },
+      {
+        question: "Q3. The exchange of gases between inhaled air and blood is referred as ______.",
+        options: ["A . Cellular respiration", "B . External respiration", "C . Internal respiration", "D . Circulatory respiration"],
+        answer: "A . Cellular respiration",
+        ref: ""
+      },
+      {
+        question: "Q4. What are the three common chronic respiratory diseases?",
+        options: ["A . Asthma, COPD, Allergic Rhinitis", "B . Asthma, GERD, COPD", "C . GERD, Bronchitis, Asthma", "D . COPD, Bronchitis, Allergic Rhinitis"],
+        answer: "A . Asthma, COPD, Allergic Rhinitis",
+        ref: ""
+      },
+      {
+        question: "Q5. What are the major symptoms of asthma?",
+        options: ["A . Chest tightness, Tachycardia, Wheezing", "B . Wheezing, breathlessness, Chest tightness, cough", "C . Cough, sneezing, vomiting, nausea", "D . Chest tightness, wheezing, vomiting"],
+        answer: "B . Wheezing, breathlessness, Chest tightness, cough",
+        ref: ""
+      },
+    ];
+
+    var currentQuestionIndex = 0;
+    var questionText = document.getElementById("questionText");
+    var optionsDiv = document.getElementById("options");
+    var resultbtn = document.getElementById("result-btn");
+    resultbtn.style.display = "none";
+
+    function setDigit(holderSelector, digit) {
+      var holder = document.querySelector(holderSelector);
+      if (!holder) return;
+      holder.className = holder.className.replace(/\bnum\d\b/g, "").trim();
+      holder.classList.add("num" + digit);
+    }
+
+    function updateTimerDisplay(seconds) {
+      var safeSeconds = Math.max(0, seconds);
+      var str = String(safeSeconds).padStart(2, "0");
+      setDigit(".S1", str.charAt(0));
+      setDigit(".S2", str.charAt(1));
+    }
+
+    function stopInternalTimer() {
+      if (internalTimer) {
+        clearInterval(internalTimer);
+        internalTimer = null;
+      }
+      timerRunning = false;
+    }
+
+    function endQuestion() {
+      if (questionEnded) return;
+      questionEnded = true;
+      buzzerStarted = false;
+      changeStaredText.innerHTML = "Start Question";
+      stopInternalTimer();
+      if (typeof pauseTimer === "function") {
+        try { pauseTimer(); } catch (e) {}
+      }
+      revealCorrectAnswer();
+      socket.emit("moderatorEndQuestion");
+    }
+
+    function startModeratorTimer() {
+      stopInternalTimer();
+      questionEnded = false;
+      internalSeconds = timerDuration;
+      updateTimerDisplay(internalSeconds);
+      timerRunning = true;
+      internalTimer = setInterval(function () {
+        internalSeconds -= 1;
+        updateTimerDisplay(internalSeconds);
+        if (internalSeconds <= 0) {
+          endQuestion();
+        }
+      }, 1000);
+    }
+
+    function resetModeratorTimerOnly() {
+      stopInternalTimer();
+      internalSeconds = timerDuration;
+      questionEnded = false;
+      updateTimerDisplay(internalSeconds);
+    }
+
+    function revealCorrectAnswer() {
+      var currentQuestion = questions[currentQuestionIndex];
+      Array.from(optionsDiv.children).forEach(function (node) {
+        if (node.textContent === currentQuestion.answer) {
+          node.style.backgroundColor = "green";
+        }
+      });
+    }
+
+    function renderModeratorAnswers(answerList) {
+      list.innerHTML = "";
+      answerList.slice(0, limit).forEach(function (entry) {
+        var newItem = document.createElement("li");
+        newItem.textContent = entry.displayText;
+        newItem.style.marginBottom = "20px";
+        newItem.style.boxShadow =
+          "0px 1px 2px rgba(221,169,243,0.5), 0px 2px 4px rgba(221,169,243,0.5), 0px 4px 8px rgba(221,169,243,0.5), 0px 8px 16px rgba(221,169,243,0.5)";
+        list.appendChild(newItem);
+      });
+      count = Math.min(answerList.length, limit);
+    }
+
+    function changeFooterText(newText) {
+      const footerParagraph = document.querySelector("footer p");
+      if (footerParagraph) {
+        footerParagraph.textContent = newText;
+      }
+    }
+
+    function showPopup() {
+      popupContainer.style.display = "block";
+      setTimeout(function () {
+        popupContainer.style.display = "none";
+      }, 3000);
+    }
+
+    function showPopup2() {
+      popupContainer2.style.display = "block";
+      setTimeout(function () {
+        popupContainer2.style.display = "none";
+      }, 3000);
+    }
+
+    function displayQuestion(questionObj) {
+      questionText.style.display = "block";
+      optionsDiv.style.display = "grid";
+      resultbtn.style.display = "none";
+      questionText.textContent = questionObj.question;
+      optionsDiv.innerHTML = "";
+      changeFooterText(questionObj.ref);
+
+      questionObj.options.forEach(function (option) {
+        var div = document.createElement("div");
+        div.textContent = option;
+        div.classList.add("newOption");
+        optionsDiv.appendChild(div);
+      });
+    }
+
+    function updateWinnerScore(username) {
+      var tableNumber = "Game1 " + username;
+      var score = localStorage.getItem(tableNumber) || 0;
+      score = parseInt(score, 10) + 10;
+      localStorage.setItem(tableNumber, score);
+    }
+
+    document.getElementById("showListButton").addEventListener("click", function () {
+  buzzerStarted = true;
+  count = 0;
+  list.innerHTML = "";
+  document.getElementById("list").style.display = "block";
+  changeStaredText.innerHTML = "Question Live!";
+
+  Array.from(optionsDiv.children).forEach(function (node) {
+    node.style.backgroundColor = "";
+  });
+
+  socket.emit("resetQuestionAnswers");
+
+  socket.emit("changeScreen4", "game4QuestionScreen.html");
+
+  socket.emit("moderatorStartQuestion", {
+    questionIndex: currentQuestionIndex,
+    question: questions[currentQuestionIndex],
+    duration: timerDuration,
+  });
+
+  startModeratorTimer();
+});
+
+    socket.on("answersUpdated", function (answerList) {
+      renderModeratorAnswers(answerList || []);
+    });
+
+    socket.on("questionEnded", function (payload) {
+      stopInternalTimer();
+      updateTimerDisplay(0);
+      revealCorrectAnswer();
+      if (payload && payload.winner && payload.winner.username) {
+        updateWinnerScore(payload.winner.username);
+        successAudio.play();
+        showPopup2();
+      } else {
+        wrongAudio.play();
+        showPopup();
+      }
+    });
+
+    function nextQuestion() {
+      count = 0;
+      buzzerStarted = false;
+      changeStaredText.innerHTML = "Start Question";
+      list.innerHTML = "";
+      document.getElementById("list").style.display = "none";
+      socket.emit("resetQuestionAnswers");
+      stopInternalTimer();
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        displayQuestion(questions[currentQuestionIndex]);
+        resetModeratorTimerOnly();
+      } else {
+        questionText.style.display = "none";
+        optionsDiv.style.display = "none";
+        resultbtn.style.display = "block";
+      }
+      if (typeof resetTimer === "function") {
+        try { resetTimer(); } catch (e) {}
+      }
+    }
+
+    displayQuestion(questions[currentQuestionIndex]);
+    resetModeratorTimerOnly();
+
+    document.getElementById("nextQuestion").addEventListener("click", nextQuestion);
+
+    document.getElementById("showListButton").addEventListener("click", function () {
+      let list = document.getElementById("list");
+      list.innerHTML = "";
+      document.getElementById("list").style.display = "block";
+    });
+
+    document.querySelector(".play-timer").addEventListener("click", function () {
+      if (!buzzerStarted || questionEnded) return;
+      if (timerRunning) return;
+      startModeratorTimer();
+    });
+
+    document.querySelector(".pause-timer").addEventListener("click", function () {
+      stopInternalTimer();
+    });
+
+    document.querySelector(".reset-timer").addEventListener("click", function () {
+      resetModeratorTimerOnly();
+    });
+  </script>
+
+  <!-- JavaScript for popup menu -->
+  <script>
+    let popup = document.getElementById("popup");
+
+    function openPopup() {
+      popup.classList.add("open-popup");
+    }
+
+    function closePopup() {
+      popup.classList.remove("open-popup");
+    }
+  </script>
+  <script>
+    // Add event listener for the "Back to Question" button
+    document
+      .getElementById("backToQuestion")
+      .addEventListener("click", backToQuestion);
+
+    // Define the backToQuestion function
+    function backToQuestion() {
+      // Update the currentQuestionIndex to navigate back
+      currentQuestionIndex = Math.max(0, currentQuestionIndex - 1);
+      // Display the question at the updated index
+      displayQuestion(questions[currentQuestionIndex]);
+      // // Show the "Next Question" button
+      // document.getElementById("nextQuestion").style.display = "block";
+      // // Hide the "Back to Question" button
+      // document.getElementById("backToQuestion").style.display = "none";
+    }
+
+    resultbtn.addEventListener("click", function () {
+      // Redirect to result1.html
+      window.location.href = "result1.html";
+    });
+
+    function back() {
+      window.location.href = "rule1.html";
+    }
+
+    function resetScore() {
+      const keysToRemove = [];
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith("Game1 Table")) {
+          keysToRemove.push(key);
+        }
+      }
+
+      // Remove the collected keys
+      for (const key of keysToRemove) {
+        localStorage.removeItem(key);
+      }
+    }
+  </script>
+
+  <script src="../../moderator/sound.js"></script>
+</body>
+
+</html>
